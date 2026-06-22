@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient History • Autoimmune Classification Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --primary-lighter: #60a5fa;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Same background as your other pages */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(29, 78, 216, 0.38), rgba(29, 78, 216, 0.48)),
+        url('https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08), transparent 60%);
+      animation: subtleBreathe 18s infinite alternate ease-in-out;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes subtleBreathe {
+      0%   { opacity: 0.55; transform: scale(1); }
+      100% { opacity: 0.95; transform: scale(1.04); }
+    }
+
+    header {
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229,231,235,0.6);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      padding: 1.1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .logo span {
+      color: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 1.4rem;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: #dbeafe;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(59,130,246,0.22);
+    }
+
+    main {
+      padding: 4rem 2.5rem 6rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      animation: fadeInDown 1s ease;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--gray-800);
+      margin-bottom: 0.8rem;
+    }
+
+    .page-subtitle {
+      font-size: 1.1rem;
+      color: var(--gray-600);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Filter Form */
+    .filter-card {
+      background: white;
+      border-radius: 1.4rem;
+      padding: 2rem;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.08);
+      margin-bottom: 3rem;
+      border: 1px solid var(--gray-200);
+    }
+
+    .filter-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .filter-group input {
+      width: 100%;
+      padding: 1rem 1.3rem;
+      border-radius: 1rem;
+      border: 1px solid var(--gray-200);
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .filter-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.14);
+      outline: none;
+    }
+
+    .filter-group label {
+      position: absolute;
+      left: 1.3rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-500);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: all 0.32s ease;
+      padding: 0 0.5rem;
+      background: white;
+    }
+
+    .filter-group input:focus ~ label,
+    .filter-group input:not(:placeholder-shown) ~ label {
+      top: -0.6rem;
+      font-size: 0.84rem;
+      color: var(--primary);
+    }
+
+    .search-btn {
+      padding: 1rem 2rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 4px 14px rgba(59,130,246,0.25);
+    }
+
+    .search-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59,130,246,0.35);
+    }
+
+    /* History Table */
+    .table-container {
+      background: white;
+      border-radius: 1.4rem;
+      overflow: hidden;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.08);
+      border: 1px solid var(--gray-200);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 1.2rem 1.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--gray-700);
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    tr:hover {
+      background: #f0f9ff;
+      transition: background 0.2s ease;
+    }
+
+    .badge {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .healthy { background: #d1fae5; color: #065f46; }
+    .t1d     { background: #fee2e2; color: #991b1b; }
+    .ms      { background: #fef3c7; color: #92400e; }
+    .unknown { background: #e5e7eb; color: #4b5563; }
+
+    .no-records {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--gray-500);
+      font-size: 1.1rem;
+    }
+
+    .no-records i {
+      font-size: 3.5rem;
+      color: var(--gray-300);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      main { padding: 3rem 2rem; }
+    }
+
+    @media (max-width: 768px) {
+      .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-group { min-width: auto; }
+      .search-btn { width: 100%; justify-content: center; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead tr { position: absolute; top: -9999px; left: -9999px; }
+      tr {
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--gray-200);
+        border-radius: 1rem;
+        overflow: hidden;
+      }
+      td {
+        border: none;
+        border-bottom: 1px solid var(--gray-100);
+        position: relative;
+        padding-left: 50%;
+      }
+      td:before {
+        position: absolute;
+        top: 1.2rem;
+        left: 1.5rem;
+        width: 45%;
+        padding-right: 1rem;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--gray-600);
+      }
+      td:nth-of-type(1):before { content: "Date"; }
+      td:nth-of-type(2):before { content: "Patient ID"; }
+      td:nth-of-type(3):before { content: "Name"; }
+      td:nth-of-type(4):before { content: "CSV File"; }
+      td:nth-of-type(5):before { content: "Diagnosis"; }
+    }
+
+    @media (max-width: 480px) {
+      main { padding: 2.5rem 1.5rem; }
+      .page-title { font-size: 2.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Autoimmune <span>Classification</span> Portal</div>
+    <a href="/dashboard" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </header>
+
+  <main>
+
+    <div class="dashboard-header">
+      <h1 class="page-title">Patient History</h1>
+      <p class="page-subtitle">
+        View and filter all past classifications and patient records
+      </p>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+      <form class="filter-form" method="get" action="/history">
+        <div class="filter-group">
+          <input type="text" name="patient_id" placeholder=" " 
+                 value="{{ request.query_params.get('patient_id','') }}" autocomplete="off">
+          <label>Patient ID</label>
+        </div>
+
+        <div class="filter-group">
+          <input type="text" name="patient_name" placeholder=" " 
+                 value="{{ request.query_params.get('patient_name','') }}" autocomplete="off">
+          <label>Patient Name</label>
+        </div>
+
+        <button type="submit" class="search-btn">
+          <i class="fa-solid fa-magnifying-glass"></i> Search Records
+        </button>
+      </form>
+    </div>
+
+    <!-- Results -->
+    {% if results %}
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>CSV File</th>
+            <th>Diagnosis</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in results %}
+          <tr>
+            <td>{{ row.timestamp or '—' }}</td>
+            <td><strong>{{ row.patient_id }}</strong></td>
+            <td>{{ row.patient_name or '—' }}</td>
+            <td>{{ row.filename or '—' }}</td>
+            <td>
+              {% set diag = row.diagnosis.strip().lower() %}
+              {% if diag == 'healthy' %}
+                <span class="badge healthy">{{ row.diagnosis }}</span>
+              {% elif diag == 't1d' %}
+                <span class="badge t1d">{{ row.diagnosis }}</span>
+              {% elif diag == 'ms' %}
+                <span class="badge ms">{{ row.diagnosis }}</span>
+              {% else %}
+                <span class="badge unknown">{{ row.diagnosis or 'Unknown' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="no-records">
+      <i class="fa-solid fa-folder-open"></i>
+      <p>No patient records found matching your search.</p>
+      <p style="margin-top:0.8rem; font-size:0.95rem;">
+        Try adjusting the filters or upload new patient data from the dashboard.
+      </p>
+    </div>
+    {% endif %}
+
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Autoimmune Classification Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* Background Image with Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(29, 78, 216, 0.38), rgba(29, 78, 216, 0.48)),
+        url('https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -1;
+    }
+
+    /* Login Card */
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 2.8rem 2.4rem;
+      background: white;
+      border-radius: 1.2rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.9s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(59,130,246,0.08), transparent 60%);
+      animation: gentlePulse 12s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes gentlePulse {
+      0% { opacity: 0.5; transform: scale(1); }
+      100% { opacity: 0.9; transform: scale(1.08); }
+    }
+
+    .login-card h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.8rem;
+    }
+
+    .login-card .subtitle {
+      color: #64748b;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Input Groups */
+    .float-box {
+      position: relative;
+      margin: 1.4rem 0;
+      text-align: left;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      height: 52px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 0 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .input-group i {
+      color: #64748b;
+      font-size: 1.1rem;
+      width: 28px;
+      text-align: center;
+    }
+
+    .login-card input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      color: #1f2937;
+      padding: 0 0.6rem;
+    }
+
+    .float-box:focus-within .input-group {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .float-box label {
+      position: absolute;
+      left: 3.2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 1rem;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      background: #f8fafc;
+      padding: 0 0.4rem;
+    }
+
+    .float-box input:focus ~ label,
+    .float-box input:not(:placeholder-shown) ~ label {
+      top: -0.5rem;
+      font-size: 0.82rem;
+      color: #3b82f6;
+      transform: translateY(0);
+    }
+
+    input::placeholder {
+      color: transparent;
+    }
+
+    /* Button */
+    .login-card button {
+      width: 100%;
+      padding: 1rem;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1.5rem;
+      box-shadow: 0 4px 14px rgba(59,130,246,0.25);
+    }
+
+    .login-card button:hover {
+      background: #2563eb;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(37,99,235,0.35);
+    }
+
+    /* Register Link */
+    .rem {
+      margin-top: 1.6rem;
+      font-size: 0.95rem;
+      color: #64748b;
+    }
+
+    .rem a {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .rem a:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 2rem 1.5rem;
+      }
+      .login-card h2 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to access your Autoimmune Classification Portal</p>
+
+    <form method="post" action="/login">
+
+      <div class="float-box">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" name="email" placeholder=" " required autocomplete="email">
+          <label>Email</label>
+        </div>
+      </div>
+
+      <div class="float-box">
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" name="password" placeholder=" " required autocomplete="current-password">
+          <label>Password</label>
+        </div>
+      </div>
+
+      <button type="submit">Login</button>
+
+    </form>
+
+    <div class="rem">
+      Don’t have an account? 
+      <a href="/register">Register here</a>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Databases
+*.db
+
+# Large numpy files (optional but recommended)
+*.npy
+
+# Model files (optional)
+*.keras
+
+# Sensitive files 🔴
+serviceAccountKey.json
+
+# System files
+.DS_Store
+
+# CSV outputs (optional)
+predicted_results_*.csv

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Autoimmune Disease Guide</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --text-dark: #111827;
+      --text-muted: #4b5563;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.94), rgba(255,255,255,0.90)),
+        url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: white;
+      border-right: 1px solid var(--border);
+      padding: 40px 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+    }
+
+    .sidebar h2 {
+      color: var(--primary-dark);
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .nav a:hover, .nav a.active {
+      background: #eff6ff;
+      color: var(--primary);
+      transform: translateX(6px);
+    }
+
+    /* Main Content */
+    .content {
+      padding: 60px 40px;
+      max-width: 1200px;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      margin-bottom: 60px;
+    }
+
+    .section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+    }
+
+    .section h3 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Accordion */
+    .accordion-header {
+      cursor: pointer;
+      padding: 16px 0;
+      font-weight: 600;
+      color: var(--primary-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.3s;
+    }
+
+    .accordion-header:hover {
+      color: var(--primary);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 20px 0;
+      color: var(--text-muted);
+    }
+
+    .accordion-body ul {
+      margin-left: 20px;
+      list-style: none;
+    }
+
+    .accordion-body li {
+      margin: 12px 0;
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .accordion-body li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      border-radius: 50px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29,78,216,0.2);
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+      .back-btn {
+      display: block;
+      width: fit-content;
+      margin: 80px auto 0;
+      padding: 14px 40px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 30px 20px; }
+      .content { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Autoimmune Guide</h2>
+    <div class="nav">
+      <a href="#overview" class="active"><i class="fas fa-info-circle"></i> Overview</a>
+      <a href="#t1d"><i class="fas fa-syringe"></i> Type 1 Diabetes</a>
+      <a href="#ms"><i class="fas fa-brain"></i> Multiple Sclerosis</a>
+      <a href="#diet"><i class="fas fa-apple-alt"></i> Diet Plans</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+
+    <h1>Understanding Autoimmune Diseases</h1>
+    <p class="subtitle">A clear guide to causes, symptoms, treatment, and daily support</p>
+
+    <!-- Overview -->
+    <div class="section" id="overview">
+      <h3><i class="fas fa-shield-virus"></i> What are Autoimmune Diseases?</h3>
+      <p>
+        Autoimmune diseases happen when the immune system attacks the body's own healthy tissues by mistake.
+      </p>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Causes & Risk Factors <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <ul>
+            <li>Genetic factors (family history increases risk)</li>
+            <li>Environmental triggers (viruses, chemicals, stress)</li>
+            <li>Hormonal influences (women are more affected)</li>
+            <li>Gut health and microbiome changes</li>
+            <li>Low vitamin D levels</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Type 1 Diabetes -->
+    <div class="section" id="t1d">
+      <h3><i class="fas fa-syringe"></i> Type 1 Diabetes (T1D)</h3>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Common Symptoms <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <p>Increased thirst, frequent urination, unexplained weight loss, fatigue, blurred vision, slow-healing wounds.</p>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Management & Treatment <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <ul>
+            <li>Daily insulin (injections or insulin pump)</li>
+            <li>Blood glucose monitoring (fingerstick or CGM)</li>
+            <li>Carb counting & insulin dosing</li>
+            <li>Healthy diet & regular exercise</li>
+            <li>Regular HbA1c checks</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Daily Tips & Prevention <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <p>T1D cannot be prevented, but good control reduces long-term risks.</p>
+          <ul>
+            <li>Balanced meals with low glycemic index foods</li>
+            <li>Stress reduction techniques</li>
+            <li>Avoid smoking</li>
+            <li>Screening if family history exists</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multiple Sclerosis -->
+    <div class="section" id="ms">
+      <h3><i class="fas fa-brain"></i> Multiple Sclerosis (MS)</h3>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Typical Symptoms <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <p>Fatigue, numbness or tingling, vision loss (optic neuritis), muscle weakness, balance problems, memory issues.</p>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Treatment Options <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <ul>
+            <li>Disease-modifying therapies (DMTs) to slow progression</li>
+            <li>Physical therapy & mobility aids</li>
+            <li>Medications for symptoms (spasticity, pain, fatigue)</li>
+            <li>Cognitive therapy</li>
+            <li>Vitamin D supplements (under medical advice)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header">Lifestyle Support <i class="fas fa-chevron-down"></i></div>
+        <div class="accordion-body">
+          <ul>
+            <li>Moderate exercise (yoga, swimming, walking)</li>
+            <li>Anti-inflammatory diet (rich in omega-3s, fruits, vegetables)</li>
+            <li>Stress management (mindfulness, meditation)</li>
+            <li>Avoid extreme heat</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diet Plans -->
+    <div class="section" id="diet">
+      <h3><i class="fas fa-apple-alt"></i> Recommended Weekly Diet Plans</h3>
+
+      <div class="tabs">
+        <div class="tab active" onclick="showDiet('t1d-diet')">For Type 1 Diabetes</div>
+        <div class="tab" onclick="showDiet('ms-diet')">For Multiple Sclerosis</div>
+      </div>
+
+      <div id="t1d-diet">
+        <table>
+          <tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr>
+          <tr><td>Monday</td><td>Greek yogurt + berries + chia seeds</td><td>Grilled chicken salad with olive oil</td><td>Baked salmon + quinoa + steamed broccoli</td></tr>
+          <tr><td>Tuesday</td><td>Oatmeal + almond butter + sliced apple</td><td>Turkey & vegetable wrap (low-carb)</td><td>Tofu stir-fry + brown rice + greens</td></tr>
+          <tr><td>Wednesday</td><td>Egg omelette + spinach + avocado</td><td>Lentil soup + mixed greens</td><td>Lean beef + sweet potato + asparagus</td></tr>
+          <tr><td>Thursday</td><td>Protein smoothie (spinach + banana + whey)</td><td>Tuna salad (light dressing)</td><td>Chicken stir-fry + cauliflower rice</td></tr>
+        </table>
+      </div>
+
+      <div id="ms-diet" style="display:none;">
+        <table>
+          <tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr>
+          <tr><td>Monday</td><td>Overnight oats + walnuts + blueberries</td><td>Salmon salad with olive oil & lemon</td><td>Quinoa bowl + roasted vegetables + tahini</td></tr>
+          <tr><td>Tuesday</td><td>Avocado toast + poached eggs</td><td>Chickpea & vegetable curry</td><td>Grilled mackerel + kale + sweet potato</td></tr>
+          <tr><td>Wednesday</td><td>Green smoothie (spinach + flax + berries)</td><td>Mediterranean bowl (hummus, olives, feta)</td><td>Turkey meatballs + zucchini noodles</td></tr>
+          <tr><td>Thursday</td><td>Chia pudding + almonds + kiwi</td><td>Lentil soup + whole grain roll</td><td>Baked cod + asparagus + wild rice</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+<a href="/" class="back-btn">← Back to Home</a>
+
+
+<script>
+// Accordion functionality
+document.querySelectorAll(".accordion-header").forEach(header => {
+  header.addEventListener("click", () => {
+    const body = header.nextElementSibling;
+    body.style.display = body.style.display === "block" ? "none" : "block";
+  });
+});
+
+// Tab switching
+function showDiet(id) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  event.target.classList.add("active");
+
+  document.getElementById("t1d-diet").style.display = "none";
+  document.getElementById("ms-diet").style.display = "none";
+  document.getElementById(id).style.display = "block";
+}
+
+// Scroll reveal animation for sections
+const sections = document.querySelectorAll('.section');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+sections.forEach(section => observer.observe(section));
+</script>
+
+</body>
+</html>

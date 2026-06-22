@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project Flow – Autoimmune Classification System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --text-dark: #111827;
+      --text-muted: #4b5563;
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.88)),
+        url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 60px;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--border);
+      transform: translateX(-50%);
+    }
+
+    .step {
+      position: relative;
+      margin: 80px 0;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.7s ease;
+    }
+
+    .step.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .step-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    .step-number {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30,64,175,0.3);
+      z-index: 2;
+    }
+
+    .step-card h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-card h2 i {
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+
+    .step-content {
+      display: none;
+      margin-top: 16px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .step-content ul {
+      margin-left: 20px;
+      margin-top: 12px;
+      list-style: none;
+    }
+
+    .step-content li {
+      margin-bottom: 12px;
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .step-content li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .back-btn {
+      display: block;
+      width: fit-content;
+      margin: 80px auto 0;
+      padding: 14px 40px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-3px);
+    }
+
+    @media (max-width: 768px) {
+      .timeline::before { left: 24px; }
+      .step-number { left: 24px; transform: none; }
+      .step-card { margin-left: 80px; }
+      h1 { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Autoimmune Disease Classification – System Flow</h1>
+
+  <div class="timeline">
+
+    <div class="step">
+      <div class="step-number">1</div>
+      <div class="step-card" onclick="toggle(1)">
+        <h2><i class="fas fa-upload"></i> Step 1: Upload Immune Receptor Data</h2>
+        <div class="step-content" id="c1">
+          <p>Users upload TCR sequence data in CSV format for analysis.</p>
+          <ul>
+            <li>Required columns: CDR3 Sequence, V-gene, J-gene</li>
+            <li>Automatic format validation & error feedback</li>
+            <li>Secure file handling & temporary storage</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">2</div>
+      <div class="step-card" onclick="toggle(2)">
+        <h2><i class="fas fa-cogs"></i> Step 2: Data Preprocessing & Feature Engineering</h2>
+        <div class="step-content" id="c2">
+          <ul>
+            <li>CDR3 sequences → integer tokenization & padding</li>
+            <li>V & J genes → learned embedding vectors</li>
+            <li>Label encoding: Healthy / T1D / MS</li>
+            <li>Stratified train-test split (80:20)</li>
+            <li>Handling class imbalance if detected</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">3</div>
+      <div class="step-card" onclick="toggle(3)">
+        <h2><i class="fas fa-brain"></i> Step 3: Hybrid Deep Learning Architecture</h2>
+        <div class="step-content" id="c3">
+          <ul>
+            <li>CNN branch → extract local patterns in CDR3</li>
+            <li>BiLSTM branch → capture sequential dependencies</li>
+            <li>Embedding layers for V & J gene information</li>
+            <li>Concatenation → Global Attention → Dense layers</li>
+            <li>Dropout + BatchNorm → Softmax output (3 classes)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">4</div>
+      <div class="step-card" onclick="toggle(4)">
+        <h2><i class="fas fa-graduation-cap"></i> Step 4: Model Training & Optimization</h2>
+        <div class="step-content" id="c4">
+          <ul>
+            <li>Optimizer: AdamW with learning rate scheduler</li>
+            <li>Loss: Categorical Crossentropy</li>
+            <li>Early stopping & model checkpointing</li>
+            <li>Batch size: 32, Epochs: up to 30</li>
+            <li>Monitoring: validation accuracy & loss</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">5</div>
+      <div class="step-card" onclick="toggle(5)">
+        <h2><i class="fas fa-chart-line"></i> Step 5: Evaluation & Interpretability</h2>
+        <div class="step-content" id="c5">
+          <ul>
+            <li>Accuracy, Precision, Recall, F1-score per class</li>
+            <li>Confusion matrix & ROC-AUC curves</li>
+            <li>Multi-class AUC (one-vs-rest)</li>
+            <li>SHAP/Grad-CAM explanations (optional)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">6</div>
+      <div class="step-card" onclick="toggle(6)">
+        <h2><i class="fas fa-rocket"></i> Step 6: Deployment & Real-time Inference</h2>
+        <div class="step-content" id="c6">
+          <ul>
+            <li>Model saved in .h5 / ONNX format</li>
+            <li>FastAPI backend with /predict endpoint</li>
+            <li>Frontend integration (upload → predict → result)</li>
+            <li>Secure file handling & response caching</li>
+            <li>Logging & monitoring in production</li>
+          </ul>
+          <p><strong>End-to-end flow:</strong> Upload → Preprocess → Predict → Show Result</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <a href="/" class="back-btn">← Back to Home</a>
+</div>
+
+<script>
+function toggle(id) {
+  const el = document.getElementById("c" + id);
+  const isOpen = el.style.display === "block";
+  
+  // Close all others
+  document.querySelectorAll('.step-content').forEach(c => c.style.display = "none");
+  
+  // Toggle clicked
+  el.style.display = isOpen ? "none" : "block";
+}
+
+// Animate steps on scroll
+const steps = document.querySelectorAll('.step');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+steps.forEach(step => observer.observe(step));
+</script>
+
+</body>
+</html>

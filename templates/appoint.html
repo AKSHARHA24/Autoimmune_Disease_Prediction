@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Appointments • Autoimmune Classification Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(29, 78, 216, 0.35), rgba(29, 78, 216, 0.45)),
+        url('https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.12), transparent 70%);
+      animation: breathe 20s infinite alternate ease-in-out;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes breathe {
+      0% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 0.95; transform: scale(1.06); }
+    }
+
+    header {
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229,231,235,0.6);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      padding: 1rem 2rem;
+    }
+
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .logo span { color: var(--primary-light); }
+
+    .back-btn {
+      padding: 0.7rem 1.4rem;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    main {
+      padding: 4rem 2rem 6rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      text-align: center;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      text-align: center;
+      color: white;
+      font-size: 1.15rem;
+      margin-bottom: 3rem;
+    }
+
+    .booking-card, .history-section {
+      background: white;
+      border-radius: 1.6rem;
+      padding: 2.5rem;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+      border: 1px solid var(--gray-200);
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 1.6rem;
+      text-align: center;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .slot-btn {
+      padding: 1.1rem;
+      background: linear-gradient(145deg, #f0f9ff, #e0f2fe);
+      border: 2px solid #bfdbfe;
+      border-radius: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 4px 12px rgba(59,130,246,0.1);
+    }
+
+    .slot-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-4px) scale(1.04);
+    }
+
+    .slot-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .slot-btn.selected {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+      transform: scale(1.08);
+    }
+
+    .slot-btn.booked {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fecaca;
+      opacity: 0.9;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .slot-btn.booked:hover {
+      transform: none;
+      background: #fee2e2;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1.8rem;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 1.2rem 1.4rem;
+      border-radius: 1rem;
+      border: 1px solid var(--gray-200);
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-group textarea { min-height: 110px; }
+
+    .form-group:focus-within input,
+    .form-group:focus-within select,
+    .form-group:focus-within textarea {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+    }
+
+    .form-group label {
+      position: absolute;
+      left: 1.4rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-500);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: all 0.32s ease;
+      padding: 0 0.5rem;
+      background: white;
+    }
+
+    .form-group input:focus ~ label,
+    .form-group input:not(:placeholder-shown) ~ label,
+    .form-group select:focus ~ label,
+    .form-group select:not(:placeholder-shown) ~ label,
+    .form-group textarea:focus ~ label,
+    .form-group textarea:not(:placeholder-shown) ~ label {
+      top: -0.6rem;
+      font-size: 0.84rem;
+      color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1.3rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      border-radius: 1rem;
+      font-size: 1.12rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 10px 30px rgba(59,130,246,0.3);
+      margin-top: 2rem;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(59,130,246,0.45);
+    }
+
+    .message {
+      margin-top: 2rem;
+      padding: 1.2rem;
+      border-radius: 1rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.05rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .success-msg { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .error-msg   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .history-section {
+      background: white;
+      border-radius: 1.6rem;
+      padding: 2.5rem;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      border: 1px solid var(--gray-200);
+    }
+
+    .history-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+
+    .booking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .booking-item {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      border-left: 5px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .booking-item:hover {
+      transform: translateX(8px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    .booking-item p {
+      margin: 0.5rem 0;
+      color: var(--gray-700);
+    }
+
+    .status-badge {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-pending  { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+
+    .no-appointments {
+      text-align: center;
+      color: var(--gray-600);
+      font-style: italic;
+      padding: 2rem 1rem;
+      font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      main { padding: 3rem 2rem; }
+      .page-title { font-size: 2.2rem; }
+      .booking-card { padding: 2rem 1.8rem; }
+      .slots-grid { gap: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="navbar">
+      <a href="/" class="logo">Autoimmune <span>Classification</span> Portal</a>
+      <a href="/" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </a>
+    </nav>
+  </header>
+
+  <main>
+
+    <div class="page-header">
+      <h1 class="page-title">My Appointments</h1>
+      <p class="page-subtitle">
+        View your booking requests and book new appointments
+      </p>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="booking-card">
+
+      <div class="slots-section">
+        <h2 class="slots-title">Available Slots Today</h2>
+        <div class="slots-grid" id="slotsGrid"></div>
+      </div>
+
+      <div class="form-section">
+        <form id="bookingForm">
+          <div class="form-group">
+            <input type="text" id="patientName" name="name" placeholder=" " required autocomplete="name">
+            <label for="patientName">Full Name</label>
+          </div>
+
+          <div class="form-group">
+            <input type="tel" id="phone" name="phone" placeholder=" " required autocomplete="tel">
+            <label for="phone">Phone Number</label>
+          </div>
+
+          <div class="form-group">
+            <textarea id="healthIssue" name="issue" placeholder=" " required></textarea>
+            <label for="healthIssue">Reason for Visit</label>
+          </div>
+
+          <div class="form-group">
+            <select id="preferredTime" name="time" required>
+              <option value="" disabled selected>Choose time slot</option>
+            </select>
+            <label for="preferredTime">Selected Slot</label>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <i class="fa-solid fa-calendar-plus"></i> Submit Booking Request
+          </button>
+        </form>
+
+        <div id="message" class="message" style="display:none;"></div>
+      </div>
+
+    </div>
+
+    <!-- Booking History / Status -->
+    <div class="history-section" id="historySection">
+      <h2 class="history-title">My Booking Requests</h2>
+      <div class="booking-list" id="bookingHistory"></div>
+    </div>
+
+  </main>
+
+  <script>
+    // ── All possible slots
+    const allSlots = [
+      "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM",
+      "11:00 AM", "11:30 AM",
+      "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM",
+      "04:00 PM", "04:30 PM"
+    ];
+
+    const slotsGrid      = document.getElementById('slotsGrid');
+    const timeSelect     = document.getElementById('preferredTime');
+    const messageDiv     = document.getElementById('message');
+    const historyDiv     = document.getElementById('bookingHistory');
+    const historySection = document.getElementById('historySection');
+    const submitBtn      = document.getElementById('submitBtn');
+    const nameInput      = document.getElementById('patientName');
+
+    function normalizeName(name) {
+      return (name || '').trim().toLowerCase();
+    }
+
+    function getCurrentName() {
+      return normalizeName(nameInput.value) || normalizeName(localStorage.getItem('lastPatientName'));
+    }
+
+    function saveLastName(name) {
+      if (name?.trim()) {
+        localStorage.setItem('lastPatientName', name.trim());
+      }
+    }
+
+    function getAllBookings() {
+      return JSON.parse(localStorage.getItem('patientBookings') || '[]');
+    }
+
+    function getMyBookings() {
+      const currentName = getCurrentName();
+      if (!currentName) return [];
+      return getAllBookings().filter(b => normalizeName(b.name) === currentName);
+    }
+
+    function getBookedSlots() {
+      return getMyBookings().map(b => b.time);
+    }
+
+    function renderSlots() {
+      slotsGrid.innerHTML = '';
+      timeSelect.innerHTML = '<option value="" disabled selected>Choose time slot</option>';
+
+      const booked = getBookedSlots();
+
+      allSlots.forEach(time => {
+        const isBooked = booked.includes(time);
+        const btn = document.createElement('button');
+        btn.className = 'slot-btn';
+        btn.dataset.time = time;
+
+        if (isBooked) {
+          btn.disabled = true;
+          btn.classList.add('booked');
+          btn.innerHTML = `<s>${time}</s>`;
+          btn.title = "This slot is already booked by you";
+        } else {
+          btn.textContent = time;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            timeSelect.value = time;
+          });
+
+          const opt = document.createElement('option');
+          opt.value = time;
+          opt.textContent = time;
+          timeSelect.appendChild(opt);
+        }
+
+        slotsGrid.appendChild(btn);
+      });
+    }
+
+    function loadBookings() {
+      const myBookings = getMyBookings();
+      historyDiv.innerHTML = '';
+
+      if (myBookings.length > 0) {
+        myBookings.forEach(b => {
+          const status = b.status || 'pending';
+          const item = document.createElement('div');
+          item.className = 'booking-item';
+          item.innerHTML = `
+            <p><strong>Name:</strong> ${b.name}</p>
+            <p><strong>Phone:</strong> ${b.phone}</p>
+            <p><strong>Reason:</strong> ${b.issue}</p>
+            <p><strong>Slot:</strong> ${b.time}</p>
+            <p><strong>Status:</strong> 
+              <span class="status-badge status-${status}">
+                ${status.charAt(0).toUpperCase() + status.slice(1)}
+              </span>
+            </p>
+            <p><small>Requested: ${new Date(b.timestamp).toLocaleString()}</small></p>
+          `;
+          historyDiv.appendChild(item);
+        });
+        historySection.style.display = 'block';
+      } else {
+        historyDiv.innerHTML = '<p class="no-appointments">No appointments found for this name yet.</p>';
+        historySection.style.display = 'block';
+      }
+    }
+
+    function saveBooking(data) {
+      const bookings = getAllBookings();
+      bookings.push({
+        ...data,
+        timestamp: new Date().toISOString(),
+        status: 'pending'
+      });
+      localStorage.setItem('patientBookings', JSON.stringify(bookings));
+      saveLastName(data.name);
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const selectedBtn = document.querySelector('.slot-btn.selected');
+      if (!selectedBtn && !timeSelect.value) {
+        showMessage("Please select a time slot", "error");
+        return;
+      }
+
+      const formData = {
+        name: nameInput.value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        issue: document.getElementById('healthIssue').value.trim(),
+        time: timeSelect.value || selectedBtn?.dataset.time
+      };
+
+      if (!formData.name) {
+        showMessage("Please enter your full name", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Booking...';
+
+      setTimeout(() => {
+        saveBooking(formData);
+        showMessage("Booking request sent! Doctor will review shortly.", "success");
+
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#2563eb', '#3b82f6', '#60a5fa', '#10b981']
+        });
+
+        e.target.reset();
+        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+        timeSelect.value = '';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Submit Booking Request';
+
+        renderSlots();
+        loadBookings();
+      }, 1200);
+    });
+
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type === 'success' ? 'success-msg' : 'error-msg'}`;
+      messageDiv.style.display = 'block';
+      setTimeout(() => messageDiv.style.display = 'none', 7000);
+    }
+
+    // Live update history when typing name
+    nameInput.addEventListener('input', loadBookings);
+// Near the top
+function getToday() {
+    const now = new Date();
+    return now.toISOString().split('T')[0];   // "2025-03-10"
+}
+
+// When saving a booking
+function saveBooking(data) {
+    const bookings = getAllBookings();
+    bookings.push({
+        ...data,
+        date: getToday(),                     // ← new field
+        timestamp: new Date().toISOString(),
+        status: 'pending'
+    });
+    localStorage.setItem('patientBookings', JSON.stringify(bookings));
+    saveLastName(data.name);
+}
+
+// Only consider today's bookings
+function getMyBookings() {
+    const currentName = getCurrentName();
+    const today = getToday();
+    if (!currentName) return [];
+    
+    return getAllBookings().filter(b => 
+        normalizeName(b.name) === currentName &&
+        b.date === today                      // ← only today
+    );
+}
+    // Initial load
+    renderSlots();
+    loadBookings();
+  </script>
+
+</body>
+</html>

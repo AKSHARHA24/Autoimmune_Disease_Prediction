@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Dashboard • Autoimmune Classification Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-800: #1f2937;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: white;
+      border-right: 1px solid var(--gray-200);
+      padding: 2rem 1.5rem;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    }
+
+    .sidebar-logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 2.5rem;
+    }
+
+    .sidebar-links {
+      list-style: none;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.2rem;
+      color: var(--gray-600);
+      text-decoration: none;
+      border-radius: 0.8rem;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .sidebar-link:hover, .sidebar-link.active {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .content {
+      flex: 1;
+      padding: 2rem 2.5rem;
+      margin-left: 260px;
+    }
+
+    .top-bar {
+      margin-bottom: 2.5rem;
+    }
+
+    .dashboard-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .welcome {
+      color: var(--gray-600);
+      font-size: 1.05rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.6rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .stat-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-value {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-label {
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .stat-change {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .positive { color: var(--success); }
+    .negative { color: var(--danger); }
+
+    .appointments-section {
+      background: white;
+      border-radius: 1.2rem;
+      padding: 2rem;
+      margin-top: 2.5rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--gray-800);
+    }
+
+    .appointment-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .appointment-item:last-child {
+      border-bottom: none;
+    }
+
+    .appt-info {
+      flex: 1;
+    }
+
+    .appt-name {
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 0.3rem;
+    }
+
+    .appt-time, .appt-issue {
+      color: var(--gray-600);
+      font-size: 0.95rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .approve-btn, .reject-btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 0.6rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .approve-btn {
+      background: var(--success);
+      color: white;
+    }
+
+    .approve-btn:hover {
+      background: #059669;
+    }
+
+    .reject-btn {
+      background: var(--danger);
+      color: white;
+    }
+
+    .reject-btn:hover {
+      background: #dc2626;
+    }
+
+    .status-badge {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+
+    @media (max-width: 1024px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--gray-200); }
+      .content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="/" class="sidebar-logo">Autoimmune Portal</a>
+    <ul class="sidebar-links">
+      <li><a href="#" class="sidebar-link active"><i class="fa-solid fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><a href="/doctor/appointments" class="sidebar-link"><i class="fa-solid fa-calendar-check"></i> Appointments</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-user-injured"></i> Patients</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-notes-medical"></i> Health Records</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-prescription-bottle"></i> Prescriptions</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-vial"></i> Lab Results</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-syringe"></i> Vaccinations</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-video"></i> Telemedicine</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-bed"></i> Bed Management</a></li>
+      <li><a href="#" class="sidebar-link"><i class="fa-solid fa-user-group"></i> Staff</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <section class="content">
+
+    <div class="top-bar">
+      <div>
+        <h1 class="dashboard-title">Healthcare Dashboard</h1>
+       <p class="welcome-text">
+  Welcome back, Patient {{ display_name }}
+</p>
+      </div>
+    </div>
+
+    <!-- Stats – calculated from localStorage -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <i class="fa-solid fa-user-injured stat-icon" style="color:var(--danger);"></i>
+        <p class="stat-value" id="todayPatients">0</p>
+        <p class="stat-label">Today's Patients</p>
+        <p class="stat-change positive" id="patientsChange"><i class="fa-solid fa-arrow-up"></i> Calculating...</p>
+      </div>
+
+      <div class="stat-card">
+        <i class="fa-solid fa-calendar-check stat-icon" style="color:var(--success);"></i>
+        <p class="stat-value" id="totalAppointments">0</p>
+        <p class="stat-label">Appointments</p>
+        <p class="stat-change" id="remainingSlots">Calculating remaining...</p>
+      </div>
+
+      <div class="stat-card">
+        <i class="fa-solid fa-bed stat-icon" style="color:var(--primary-light);"></i>
+        <p class="stat-value" id="bedOccupancy">78%</p>
+        <p class="stat-label">Bed Occupancy</p>
+        <p class="stat-change positive"><i class="fa-solid fa-arrow-up"></i> +3% from yesterday</p>
+      </div>
+
+      <div class="stat-card">
+        <i class="fa-solid fa-dollar-sign stat-icon" style="color:var(--success);"></i>
+        <p class="stat-value" id="revenue">$0</p>
+        <p class="stat-label">Revenue</p>
+        <p class="stat-change negative" id="revenueChange"><i class="fa-solid fa-arrow-down"></i> Calculating...</p>
+      </div>
+    </div>
+
+    <!-- Appointments Section with Approval Buttons -->
+    <div class="appointments-section">
+      <h2 class="section-title">Upcoming Appointments</h2>
+      <div id="appointmentsList"></div>
+    </div>
+
+  </section>
+
+ <script>
+  // ── Load bookings from localStorage
+  let bookings = JSON.parse(localStorage.getItem('patientBookings') || '[]');
+
+  const now = new Date();
+
+  // ── ✅ 24-HOUR CLEANUP (auto delete old data)
+  bookings = bookings.filter(b => {
+    const bookingTime = new Date(b.timestamp);
+    const diff = now - bookingTime;
+    return diff <= 24 * 60 * 60 * 1000; // keep only last 24 hours
+  });
+
+  // Save cleaned data back
+  localStorage.setItem('patientBookings', JSON.stringify(bookings));
+
+  // ── 🧮 Update Stats
+  function updateStatsFromBookings() {
+
+    const uniquePatientsToday = new Set(bookings.map(b => b.name)).size;
+    document.getElementById('todayPatients').textContent = uniquePatientsToday;
+
+    document.getElementById('patientsChange').innerHTML =
+      uniquePatientsToday > 0
+        ? '<i class="fa-solid fa-arrow-up"></i> Active today'
+        : '<i class="fa-solid fa-minus"></i> No bookings';
+
+    document.getElementById('totalAppointments').textContent = bookings.length;
+
+    const maxSlotsPerDay = 30;
+    const remaining = maxSlotsPerDay - bookings.length;
+
+    document.getElementById('remainingSlots').innerHTML =
+      `<i class="fa-solid fa-clock"></i> ${remaining} slots remaining`;
+
+    const revenuePerAppt = 50;
+    const totalRevenue = bookings.length * revenuePerAppt;
+
+    document.getElementById('revenue').textContent = `$${totalRevenue}`;
+
+    document.getElementById('revenueChange').innerHTML =
+      `<i class="fa-solid fa-arrow-up"></i> Updated live`;
+  }
+
+  // ── 📋 Render Appointments
+  const list = document.getElementById('appointmentsList');
+
+  list.innerHTML = "";
+
+  if (bookings.length === 0) {
+    list.innerHTML = `
+      <p style="text-align:center; color:var(--gray-600);">
+        No appointments in last 24 hours
+      </p>`;
+  } else {
+    bookings.forEach((appt, index) => {
+
+      const item = document.createElement('div');
+      item.className = 'appointment-item';
+
+      item.innerHTML = `
+        <div class="appt-info">
+          <div class="appt-name">${appt.name}</div>
+          <div class="appt-time">${appt.time}</div>
+          <div class="appt-issue">${appt.issue}</div>
+          <div class="appt-phone">Phone: ${appt.phone}</div>
+        </div>
+      `;
+
+      list.appendChild(item);
+    });
+  }
+
+  // ── 🚀 Run stats
+  updateStatsFromBookings();
+
+</script>
+</body>
+</html>

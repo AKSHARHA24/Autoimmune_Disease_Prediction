@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Autoimmune Classification Portal | Early Detection with AI</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: box-shadow 0.3s ease;
+    }
+
+    header.scrolled {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .navbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeInDown 0.8s ease forwards;
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    @keyframes fadeInDown {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .logo span {
+      color: #3b82f6;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #3b82f6;
+      transition: width 0.4s ease;
+    }
+
+    .logo:hover::after {
+      width: 100%;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #374151;
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #1d4ed8;
+      transition: width 0.4s ease;
+    }
+
+    .nav-links a:hover {
+      color: #1d4ed8;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .auth-buttons {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .auth-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .doctor-group {
+      border-right: 1px solid #e5e7eb;
+      padding-right: 1.5rem;
+    }
+
+    .patient-group {
+      padding-left: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.55rem 1.35rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.1);
+    }
+
+    .btn-outline {
+      border: 1px solid #3b82f6;
+      color: #3b82f6;
+    }
+
+    .btn-outline:hover {
+      background: #3b82f6;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(59,130,246,0.25);
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37,99,235,0.25);
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+    }
+
+    .hero {
+      background-image: 
+        linear-gradient(rgba(30, 58, 138, 0.55), rgba(30, 58, 138, 0.65)),
+        url('https://thumbs.dreamstime.com/b/portrait-smiling-female-doctor-white-lab-coat-stethoscope-gray-background-portrait-smiling-female-doctor-white-421130241.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 9rem 1.5rem 6rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1), transparent);
+      opacity: 0.8;
+      animation: subtlePulse 5s infinite ease-in-out;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .hero-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(50px);
+      animation: fadeInUp 1s 0.5s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h1 {
+      font-size: 3.2rem;
+      font-weight: 700;
+      margin-bottom: 1.3rem;
+      line-height: 1.15;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .hero .subtitle {
+      font-size: 1.38rem;
+      max-width: 780px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+      opacity: 0.95;
+    }
+
+    .conditions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.1rem;
+      margin-bottom: 3rem;
+    }
+
+    .condition-tag {
+      background: rgba(255, 255, 255, 0.18);
+      color: white;
+      padding: 0.65rem 1.5rem;
+      border-radius: 9999px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: scale(0.9);
+      animation: popIn 0.6s ease forwards;
+    }
+
+    .condition-tag:nth-child(1) { animation-delay: 1s; }
+    .condition-tag:nth-child(2) { animation-delay: 1.2s; }
+    .condition-tag:nth-child(3) { animation-delay: 1.4s; }
+
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .condition-tag:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(255,255,255,0.3);
+    }
+
+    .quick-actions {
+      max-width: 1200px;
+      margin: -4rem auto 4rem;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .action-box {
+      background: white;
+      border-radius: 1rem;
+      padding: 2.2rem;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.5s ease;
+    }
+
+    .action-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .action-box:hover {
+      box-shadow: 0 14px 45px rgba(0,0,0,0.12);
+      transform: translateY(-5px);
+    }
+
+    .action-box h3 {
+      color: #1e40af;
+      font-size: 1.45rem;
+      margin-bottom: 1.1rem;
+      position: relative;
+    }
+
+    .action-box h3::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: #3b82f6;
+      transition: width 0.4s ease;
+    }
+
+    .action-box:hover h3::after {
+      width: 60px;
+    }
+
+    .action-box p {
+      color: #4b5563;
+      margin-bottom: 1.4rem;
+    }
+
+    .action-box ul {
+      list-style: none;
+      margin: 1.2rem 0;
+      padding: 0;
+    }
+
+    .action-box li {
+      margin-bottom: 0.8rem;
+      color: #374151;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: all 0.4s ease;
+    }
+
+    .action-box.visible li {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .action-box li:nth-child(1) { transition-delay: 0.1s; }
+    .action-box li:nth-child(2) { transition-delay: 0.2s; }
+    .action-box li:nth-child(3) { transition-delay: 0.3s; }
+    .action-box li:nth-child(4) { transition-delay: 0.4s; }
+
+    .action-box li:before {
+      content: "✓";
+      color: #10b981;
+      margin-right: 0.8rem;
+      font-weight: bold;
+    }
+
+    form input,
+    form textarea {
+      width: 100%;
+      padding: 0.95rem;
+      margin: 0.6rem 0;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    form input:focus,
+    form textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+      outline: none;
+    }
+
+    form button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 1rem 1.8rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.15);
+    }
+
+    form button:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37,99,235,0.25);
+    }
+
+    .features {
+      padding: 5rem 1.5rem;
+      background: white;
+      position: relative;
+    }
+
+    .features::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #f9fafb, white);
+      opacity: 0.5;
+    }
+
+    .features-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 1rem;
+      padding: 2.2rem 1.8rem;
+      transition: all 0.4s ease;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card:hover {
+      border-color: #bfdbfe;
+      box-shadow: 0 12px 32px rgba(59,130,246,0.15);
+      transform: translateY(-8px);
+    }
+
+    .feature-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: #1e293b;
+    }
+
+    .feature-card p {
+      color: #6b7280;
+      font-size: 1.03rem;
+    }
+
+    .feature-card a {
+      display: inline-block;
+      margin-top: 1.3rem;
+      color: #3b82f6;
+      font-weight: 600;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .feature-card a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #3b82f6;
+      transition: width 0.3s ease;
+    }
+
+    .feature-card a:hover::after {
+      width: 100%;
+    }
+
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 3.5rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    footer::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.05), transparent);
+      animation: rotateGlow 20s linear infinite;
+    }
+
+    @keyframes rotateGlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    footer .footer-links {
+      margin: 1.5rem 0 2rem;
+    }
+
+    footer a {
+      color: #93c5fd;
+      margin: 0 1.2rem;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.3s ease;
+    }
+
+    footer a:hover {
+      color: white;
+    }
+
+    @media (max-width: 968px) {
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 2.7rem;
+      }
+      .hero {
+        padding: 7rem 1.5rem 5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .auth-buttons {
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+      }
+      .auth-group {
+        flex-direction: column;
+        gap: 0.8rem;
+        width: 100%;
+      }
+      .doctor-group,
+      .patient-group {
+        border: none !important;
+        padding: 0 !important;
+      }
+      .doctor-group {
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+      }
+      .auth-buttons .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 {
+        font-size: 2.3rem;
+      }
+      .hero .subtitle {
+        font-size: 1.18rem;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <nav class="navbar">
+      <a href="/" class="logo">Autoimmune <span>Classification</span> Portal</a>
+      
+      <div class="nav-links">
+        <a href="/about">About</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/autoimmune">Diseases</a>
+        <a href="/contact">Contact</a>
+      </div>
+
+     <div class="auth-buttons">
+
+  {% if role == "doctor" %}
+    <a href="/dashboard" class="btn btn-primary">
+      <i class="fa-solid fa-brain"></i> Doctor Dashboard
+    </a>
+    <a href="/logout" class="btn btn-danger">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+
+  {% elif role == "patient" %}
+    <a href="/patient-appointments" class="btn btn-primary">
+      <i class="fa-solid fa-calendar-check"></i> My Appointments
+    </a>
+     <a href="/appoint" class="btn btn-primary">
+      <i class="fa-solid fa-calendar-check"></i> Book Appointments
+    </a>
+    <a href="/logout" class="btn btn-danger">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+
+  {% else %}
+    <!-- Doctor Login -->
+    <a href="/login?role=doctor" class="btn btn-outline">
+      <i class="fa-solid fa-user-doctor"></i> Doctor Login
+    </a>
+
+    <!-- Patient Login/Register -->
+    <a href="/login?role=patient" class="btn btn-outline">
+      <i class="fa-solid fa-user"></i> Patient Login / Register
+    </a>
+  {% endif %}
+
+</div>
+    </nav>
+  </header>
+
+  <!-- Hero with doctor background -->
+  <section class="hero">
+    <div class="hero-container">
+      <h1>AI-Powered Early Detection<br>of Autoimmune Diseases</h1>
+      <p class="subtitle">Advanced classification of immune receptor sequences (TCR/BCR) for Type 1 Diabetes, Multiple Sclerosis, and healthy controls using state-of-the-art deep learning technology.</p>
+
+      <div class="conditions">
+        <span class="condition-tag">Type 1 Diabetes</span>
+        <span class="condition-tag">Multiple Sclerosis</span>
+        <span class="condition-tag">Healthy Screening</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="quick-actions">
+    <div class="actions-grid">
+      <div class="action-box">
+        <h3>Get Started in Minutes</h3>
+        <p>Our AI system analyzes immune receptor sequences to support early screening and research.</p>
+        <ul>
+          <li>Simple CSV file upload</li>
+          <li>Multi-class prediction with confidence scores</li>
+          <li>No installation required</li>
+          <li>Results in under 2 minutes</li>
+        </ul>
+      </div>
+
+      <div class="action-box">
+        <h3>Request Analysis or Support</h3>
+        <form>
+          <input type="text" placeholder="Full Name *" required>
+          <input type="email" placeholder="Email Address *" required>
+          <input type="tel" placeholder="Phone (optional)">
+          <textarea placeholder="Message / Notes about your dataset" rows="4"></textarea>
+          <button type="submit">Submit Request</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="features-container">
+      <div class="feature-card">
+        <h3>About Autoimmune Diseases</h3>
+        <p>Learn about the biology, prevalence, diagnostic challenges, and importance of early detection in autoimmune disorders.</p>
+        <a href="/autoimmune">Read More →</a>
+      </div>
+
+      <div class="feature-card">
+        <h3>System Flow & Technology</h3>
+        <p>Understand the complete pipeline: data preprocessing, deep learning model architecture, training, and result interpretation.</p>
+        <a href="/project">View Process →</a>
+      </div>
+
+      <div class="feature-card">
+        <h3>Accuracy & Validation</h3>
+        <p>Explore performance metrics, cross-validation results, comparison with traditional methods, and scientific references.</p>
+        <a href="/performance">See Results →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Autoimmune Classification Portal — Supporting Early Detection Through Artificial Intelligence</p>
+    <div class="footer-links">
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/faq">FAQ</a>
+    </div>
+    <p>© 2026 Autoimmune Classification Portal. For research and educational purposes.</p>
+  </footer>
+
+  <script>
+    // Header scroll effect
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      header.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Intersection Observer for fade-ins
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.action-box, .feature-card').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
